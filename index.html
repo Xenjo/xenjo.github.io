@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xenjo — Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070d;--fg:#fff;--mut:#b9a8cc;--red:#e11d48;--vio:#6d28d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 18px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 15% 10%,hsl(calc(339 - var(--p,0)*125) 74% 28% / .67),transparent 70%),radial-gradient(55% 50% at 90% 30%,hsl(calc(263 - var(--p,0)*95) 67% 35% / .67),transparent 70%),radial-gradient(60% 50% at 50% 100%,hsl(calc(342 - var(--p,0)*160) 82% 40% / .4),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{filter:hue-rotate(25deg);transform:scale(1.08)}}
+nav{display:flex;justify-content:space-between;align-items:center;padding:24px 5vw;font-size:16px}
+nav b{font-weight:500}
+nav a{color:var(--mut);text-decoration:none;margin-left:20px;transition:color .2s}
+nav a:hover{color:#fff}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:.95}
+.hero{text-align:center;padding:4vh 5vw 0}
+h1{font-size:clamp(76px,18vw,230px);position:relative;display:inline-block;cursor:default}
+h1::before{content:"";position:absolute;inset:15% 5%;background:radial-gradient(#e11d4877,transparent 70%);filter:blur(44px);z-index:-1;animation:pulse 4s ease-in-out infinite alternate}
+.ch{display:inline-block;background:linear-gradient(100deg,#fff 25%,#ff8fa7 45%,#c4b5fd 55%,#fff 75%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(60%) scale(.9);filter:blur(14px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards,shine 5s linear infinite;animation-delay:calc(var(--i)*.1s),calc(var(--i)*-.45s)}
+@keyframes rise{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes pulse{to{opacity:.35;transform:scale(1.15)}}
+.hero .sub,.hero .lbl{animation:fadeup 1s 1s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
+.sub{color:var(--mut);margin-top:10px;font-size:19px}
+.flow{position:relative;height:470px;perspective:1300px;margin:28px auto 0;max-width:1300px;touch-action:pan-y;user-select:none}
+.cat{position:absolute;left:50%;top:10px;width:280px;height:400px;border-radius:16px;padding:0;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s,filter .6s;border:1px solid #ffffff22;overflow:hidden}
+.cat video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat .cap{position:relative;padding:36px 16px 14px;background:linear-gradient(transparent,#000000cc);pointer-events:none}
+.cat h2{font-size:40px}
+.cat small{color:#ffffffcc}
+.cat .play{pointer-events:none}
+.cat.open .play,.cat.open .cap{display:none}
+.lbl{display:inline-block;margin-top:26px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.cat.on{box-shadow:0 20px 60px #e11d4855;border-color:#ffffff88}
+.ctrl{display:flex;gap:12px;justify-content:center;margin-top:6px}
+.btn{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,transform .2s}
+.btn:hover{background:#ffffff33;transform:scale(1.08)}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center;max-width:1200px;margin:100px auto 0;padding:0 5vw}
+.work h2{font-size:clamp(56px,9vw,116px)}
+.work p{color:var(--mut);margin:12px 0 20px;max-width:34ch}
+.vwrap{display:flex;gap:14px;align-items:center;justify-content:center}
+.vcol{display:flex;flex-direction:column;gap:12px}
+.vert{position:relative;height:600px;width:340px;perspective:900px;touch-action:none}
+.vid{position:absolute;left:50%;top:50%;width:270px;height:300px;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid #ffffff22;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
+.vid.on{border-color:#ffffffaa;box-shadow:0 18px 50px #00000099}
+.vid .t{position:absolute;left:14px;bottom:14px;font-size:14px;font-weight:500;text-shadow:0 2px 10px #000}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid.open .play,.vid.open .t{display:none}
+.play{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .2s}
+.vid.on:hover .play{transform:scale(1.15)}
+.play::after{content:"";border-left:14px solid var(--red);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000c;border:1px solid #ffffff33;padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s}
+.note.show{opacity:1}
+footer{text-align:center;padding:90px 5vw 50px}
+footer h2{font-size:clamp(40px,8vw,80px)}
+.hire{display:inline-block;margin-top:18px;padding:14px 30px;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--vio));color:#fff;text-decoration:none;font-weight:500;transition:transform .2s,box-shadow .2s}
+.hire:hover{transform:translateY(-3px);box-shadow:0 12px 36px #e11d4866}
+.about{display:grid;grid-template-columns:1fr 1.2fr;gap:5vw;align-items:center;max-width:1200px;margin:110px auto 0;padding:0 5vw}
+.frame{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#e11d48,#4c1d95 60%,#0b0b14);border:1px solid #ffffff33;box-shadow:0 30px 80px #e11d4844;display:flex;align-items:flex-end;justify-content:center}
+.frame::before{content:"";z-index:2;position:absolute;inset:14px;border:1px solid #ffffff44;border-radius:12px}
+.frame b{position:relative;z-index:2;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(90px,15vw,180px);line-height:.8;color:transparent;-webkit-text-stroke:2px #ffffffcc;margin-bottom:26px;letter-spacing:.02em}
+.frame i{z-index:2;position:absolute;top:28px;left:30px;font-style:normal;font-size:12px;letter-spacing:.2em;color:#ffffffcc}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#00000077,transparent 35%,#07070dee 100%),linear-gradient(160deg,#e11d4855,#4c1d9566)}
+.rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2d55;margin-right:8px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+.tc{position:absolute;z-index:2;top:28px;right:30px;font-size:12px;letter-spacing:.14em;color:#ffffffcc;font-variant-numeric:tabular-nums}
+.lead{font-size:23px!important;color:#fff!important;line-height:1.4}
+.eyebrow{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#ff4d6d}
+.about h2{font-size:clamp(56px,8vw,108px);margin:10px 0 18px}
+.about p{color:#d9cfe6;font-size:19px;max-width:46ch;margin-bottom:14px}
+.stats{display:flex;gap:44px;margin:28px 0 22px;padding-top:24px;border-top:1px solid #ffffff22}
+.stats b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:58px;line-height:1;background:linear-gradient(90deg,#fff,#ff8fa7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{padding:8px 16px;border:1px solid #ffffff33;border-radius:99px;font-size:14px;background:#ffffff10}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.soc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:1000px;margin:36px auto 0;text-align:left}
+.sc{position:relative;display:flex;align-items:center;gap:14px;padding:20px 22px;border-radius:18px;border:1px solid #ffffff26;background:#ffffff0d;backdrop-filter:blur(8px);color:#fff;text-decoration:none;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.sc::before{content:"";position:absolute;inset:0;background:var(--g);opacity:0;transition:opacity .35s}
+.sc>*{position:relative}
+.sc:hover{transform:translateY(-6px) scale(1.02);border-color:#ffffff88;box-shadow:0 20px 50px #00000066}
+.sc:hover::before{opacity:1}
+.sc svg{width:32px;height:32px;flex:none}
+.sc span{flex:1;display:flex;flex-direction:column}
+.sc b{font-weight:500;font-size:17px}
+.sc small{color:#ffffffaa;font-size:13px}
+.sc em{font-style:normal;font-size:20px;transition:transform .3s}
+.sc:hover em{transform:translate(4px,-4px)}
+.ig{--g:linear-gradient(135deg,#f09433,#dc2743 50%,#bc1888)}
+.yt{--g:linear-gradient(135deg,#ff0033,#8a0020)}
+.tt{--g:linear-gradient(135deg,#00b8b2,#ff0050 90%)}
+.dc{--g:linear-gradient(135deg,#5865f2,#3b46c4)}
+.gm{--g:linear-gradient(135deg,#ea4335,#b3261e)}
+.need{max-width:52ch;margin:38px auto 0;color:#d9cfe6;font-size:19px}
+.wd{display:inline-block}
+.rc{opacity:0;filter:blur(10px);transform:translate3d(var(--x,0),var(--y,40px),0) scale(.97);transition:opacity .9s ease,filter .9s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.rc.in{opacity:1;filter:none;transform:none}
+.rc.l{--x:-80px;--y:0px}
+.rc.r{--x:80px;--y:0px}
+@media(max-width:700px){.work{grid-template-columns:1fr;text-align:center}.work p{margin-inline:auto}.cat{width:200px;height:290px}.flow{height:380px}.vert{height:500px;width:300px}.vid{width:230px;height:256px}.about{grid-template-columns:1fr}.frame{aspect-ratio:1/1}.stats{justify-content:center}.chips{justify-content:center}.about p{margin-inline:auto}.about{text-align:center}}
+@media(prefers-reduced-motion:reduce){.rc{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.ch,.hero .sub,.hero .lbl{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}h1::before{animation:none}body::before{animation:none}.cat,.vid{transition:none}}
+</style>
+</head>
+<body>
+<nav><b>Xenjo</b><div><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></div></nav>
+<header class="hero">
+  <h1>Xenjo</h1>
+  <p class="sub">Video editor · movie edits, trailers, reels</p>
+  <span class="lbl">Client work</span>
+  <div class="flow" id="flow"></div>
+  <div class="ctrl"><button class="btn" id="cp" aria-label="Previous category">←</button><button class="btn" id="cn" aria-label="Next category">→</button></div>
+</header>
+<section class="about" id="about">
+  <div class="frame"><video id="fv" muted playsinline autoplay preload="auto"></video><div class="shade"></div><i><em class="rec"></em><span id="ft">REC</span></i><span class="tc" id="tc">00:00:00:00</span><b>XENJO</b></div>
+  <div>
+    <span class="eyebrow">About me</span>
+    <h2>Hey, I’m Xenjo.</h2>
+    <p class="lead">I’m a video editor with 3 years of After Effects experience. I turn raw footage into edits that hit hard, with sharp cuts, smooth motion and sound that pulls people in.</p>
+    <p>From client work to gym edits and movie edits, every project is built to look cinematic and keep people watching until the last frame.</p>
+    <div class="stats"><div><b>3+</b><span>Years in After Effects</span></div><div><b>Open</b><span>For client work</span></div></div>
+    <div class="chips"><span>Client work</span><span>Gym edits</span><span>Movie edits</span><span>Reels</span></div>
+    <a class="hire" href="#work">See my work</a>
+  </div>
+</section>
+<section class="work" id="work">
+  <div><h2 id="ctitle"></h2><p id="cdesc"></p><small style="color:var(--mut)">Scroll, swipe or use the arrows</small></div>
+  <div class="vwrap">
+    <div class="vert" id="vert"></div>
+    <div class="vcol"><button class="btn" id="vp" aria-label="Previous video">↑</button><button class="btn" id="vn" aria-label="Next video">↓</button></div>
+  </div>
+</section>
+<footer id="contact"><span class="eyebrow">Find me everywhere</span><h2>Reach Out</h2><p class="sub">Open for client work, edits and collaborations</p>
+<div class="soc">
+<a class="sc ig" href="https://www.instagram.com/xenjo5x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor"/></svg><span><b>Instagram</b><small>@xenjo5x</small></span><em>↗</em></a>
+<a class="sc yt" href="https://www.youtube.com/@xenjo5x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span><b>YouTube</b><small>@xenjo5x</small></span><em>↗</em></a>
+<a class="sc tt" href="https://www.tiktok.com/@xenjo5x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2.1 4.2 5 4.5"/></svg><span><b>TikTok</b><small>@xenjo5x</small></span><em>↗</em></a>
+<a class="sc dc" href="https://discord.gg/HjhquUDAWJ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 6.5c3-1.4 7-1.4 10 0 2 3 3 6.5 3 10.5-2 1.4-4 2-5 2l-1-2m-7-10.5C4 9 3.5 13 4 17c2 1.4 4 2 5 2l1-2"/><circle cx="9" cy="12.5" r="1" fill="currentColor"/><circle cx="15" cy="12.5" r="1" fill="currentColor"/></svg><span><b>Discord</b><small>Join the server</small></span><em>↗</em></a>
+<a class="sc gm" href="mailto:xenjo744@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span><b>Gmail</b><small>xenjo744@gmail.com</small></span><em>↗</em></a>
+</div>
+<p class="need">Need your videos edited? Send me a message on Instagram or an email with your idea, and I’ll get back to you.</p></footer>
+<div class="note" id="note">Add your YouTube video ID to play this video</div>
+<script>
+// CLIENT WORK (top carousel): your uploaded videos
+const CLIENT=[
+ {t:"Client Work 01",src:"videos/client1.mp4",c:["#e11d48","#4c1d95"]},
+ {t:"Client Work 02",src:"videos/client2.mp4",c:["#db2777","#1e3a8a"]},
+ {t:"Gym Edit 01",src:"videos/gym1.mp4",c:["#f97316","#be123c"]},
+ {t:"Gym Edit 02",src:"videos/gym2.mp4",c:["#7c3aed","#db2777"]},
+ {t:"Gym Edit 03",src:"videos/gym3.mp4",c:["#0ea5e9","#6d28d9"]}
+];
+// YOUTUBE VIDEOS (vertical carousel): put the YouTube video ID in each "id" (the part after v= or /shorts/)
+const YT=[
+ {t:"YouTube Edit 05",src:"videos/yt5.mp4"},
+ {t:"YouTube Edit 01",src:"videos/yt1.mp4"},
+ {t:"YouTube Edit 02",src:"videos/yt2.mp4"},
+ {t:"YouTube Edit 03",src:"videos/yt3.mp4"},
+ {t:"YouTube Edit 04",src:"videos/yt4.mp4"}
+];
+let ci=0,vi=0;
+const $=s=>document.querySelector(s),flow=$("#flow"),vert=$("#vert"),note=$("#note");
+const grad=c=>`linear-gradient(145deg,${c[0]},${c[1]})`;
+const warn=()=>{note.classList.add("show");setTimeout(()=>note.classList.remove("show"),2200)};
+CLIENT.forEach((c,i)=>{const e=document.createElement("div");e.className="cat";e.style.background=grad(c.c);e.innerHTML=`<video src="${c.src}#t=0.5" muted loop playsinline preload="metadata"></video><div class="play"></div><div class="cap"><h2>${c.t}</h2><small>Client work</small></div>`;
+ e.onclick=()=>{if(i!==ci)return setCat(i);const vd=e.querySelector("video");if(!e.classList.contains("open")){e.classList.add("open");vd.muted=false;vd.controls=true;vd.play().catch(()=>{})}else{e.classList.remove("open");vd.controls=false;vd.muted=true}};flow.appendChild(e)});
+function drawFlow(){const step=Math.min(230,flow.clientWidth*.3);[...flow.children].forEach((e,i)=>{const d=i-ci,a=Math.abs(d);e.style.transform=`translateX(-50%) translateX(${d*step}px) translateZ(${-a*150}px) rotateY(${-d*40}deg) scale(${a?1:1.06})`;e.style.opacity=a>2?0:1-a*.28;e.style.zIndex=10-a;e.style.filter=a?"brightness(.6)":"none";e.style.pointerEvents=a>2?"none":"auto";e.classList.toggle("on",!a);const vd=e.querySelector("video");if(a){vd.pause();vd.controls=false;vd.muted=true;e.classList.remove("open")}else{vd.play().catch(()=>{})}})}
+YT.forEach((v,j)=>{const e=document.createElement("div");e.className="vid";e.style.background=grad(CLIENT[j%CLIENT.length].c);e.innerHTML=(v.src?`<video src="${v.src}#t=0.5" muted loop playsinline preload="metadata"></video>`:"")+`<div class="play"></div><div class="t">${v.t}${v.id?"<br><small>Opens on YouTube</small>":""}</div>`;e.onclick=()=>{if(j!==vi)return setVid(j);if(v.src){const vd=e.querySelector("video");if(!e.classList.contains("open")){e.classList.add("open");vd.muted=false;vd.controls=true;vd.play().catch(()=>{})}else{e.classList.remove("open");vd.controls=false;vd.muted=true}return}if(v.id){const a=document.createElement("a");a.href="https://www.youtube.com/shorts/"+v.id;a.target="_blank";a.rel="noopener";a.click()}else warn()};vert.appendChild(e)});
+function drawVert(){[...vert.children].forEach((e,j)=>{const d=j-vi,a=Math.abs(d);e.style.transform=`translate(-50%,-50%) translateY(${d*170}px) translateZ(${-a*130}px) rotateX(${-d*22}deg) scale(${a?.92:1.08})`;e.style.opacity=a>2?0:1-a*.3;e.style.zIndex=10-a;e.style.filter=a?"brightness(.55)":"none";e.classList.toggle("on",!a);const vd=e.querySelector("video");if(vd){if(a){vd.pause();vd.controls=false;vd.muted=true;e.classList.remove("open")}else vd.play().catch(()=>{})}})}
+function setCat(i){ci=(i+CLIENT.length)%CLIENT.length;drawFlow()}
+function setVid(j){vi=Math.max(0,Math.min(YT.length-1,j));drawVert()}
+$("#cp").onclick=()=>setCat(ci-1);$("#cn").onclick=()=>setCat(ci+1);
+$("#vp").onclick=()=>setVid(vi-1);$("#vn").onclick=()=>setVid(vi+1);
+let sx=null;flow.addEventListener("pointerdown",e=>sx=e.clientX);
+addEventListener("pointerup",e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)setCat(ci+(e.clientX<sx?1:-1));sx=null});
+let sy=null;vert.addEventListener("pointerdown",e=>sy=e.clientY);
+addEventListener("pointerup",e=>{if(sy!==null&&Math.abs(e.clientY-sy)>40)setVid(vi+(e.clientY<sy?1:-1));sy=null});
+let wl=0;vert.addEventListener("wheel",e=>{e.preventDefault();const t=Date.now();if(t-wl<300)return;wl=t;setVid(vi+(e.deltaY>0?1:-1))},{passive:false});
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")setCat(ci-1);if(e.key==="ArrowRight")setCat(ci+1)});
+addEventListener("resize",drawFlow);
+$("#ctitle").textContent="YouTube Shorts";$("#cdesc").textContent="Short form edits from my YouTube channel. Scroll through them.";
+setCat(0);drawVert();
+let tp=0,cp=0,raf=0;const root=document.documentElement;
+function tick(){cp+=(tp-cp)*.08;root.style.setProperty("--p",cp.toFixed(4));raf=Math.abs(tp-cp)>.0005?requestAnimationFrame(tick):0}
+function onS(){const h=root.scrollHeight-innerHeight;tp=h>0?Math.min(1,Math.max(0,scrollY/h)):0;if(!raf)raf=requestAnimationFrame(tick)}
+addEventListener("scroll",onS,{passive:true});addEventListener("resize",onS);onS();
+const rio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const t=x.target;rio.unobserve(t);setTimeout(()=>{t.classList.add("in");setTimeout(()=>t.classList.remove("rc","in","l","r"),1300)},parseFloat(t.style.getPropertyValue("--d")||0)*1000)}}),{threshold:.2});
+const R=(sel,cls,step,base)=>document.querySelectorAll(sel).forEach((e,i)=>{e.classList.add("rc");if(cls)e.classList.add(cls);e.style.setProperty("--d",(base||0)+i*(step||.1));rio.observe(e)});
+document.querySelectorAll(".about h2,.work h2,footer h2").forEach(h=>{h.innerHTML=h.textContent.split(" ").map(w=>`<span class="wd">${w}</span>`).join(" ")});
+R(".about .frame","l");
+R(".about h2 .wd","",.12,.1);
+R(".about > div:last-child > :not(h2)","r",.12,.15);
+R(".work h2 .wd","",.12);
+R(".work > div:first-child > :not(h2)","",.12,.2);
+R(".vwrap","r");
+R("footer .eyebrow");
+R("footer h2 .wd","",.14,.1);
+R("footer .sub,footer .need","",.2,.3);
+R(".sc","",.12,.2);
+const hh=$("h1");hh.setAttribute("aria-label",hh.textContent);hh.innerHTML=[...hh.textContent].map((c,i)=>`<span class="ch" style="--i:${i}" aria-hidden="true">${c}</span>`).join("");
+const fv=$("#fv");let fk=0;
+const FO=[...CLIENT.filter(x=>x.t==="Gym Edit 02"),...CLIENT.filter(x=>x.t!=="Gym Edit 02")];
+function playF(){const c=FO[fk];fv.src=c.src;$("#ft").textContent="REC · "+c.t;fv.play().catch(()=>{})}
+fv.onended=()=>{fk=(fk+1)%FO.length;playF()};
+playF();
+let fr=0;setInterval(()=>{fr++;const p=n=>String(n).padStart(2,"0");$("#tc").textContent=`00:${p(Math.floor(fr/1500)%60)}:${p(Math.floor(fr/25)%60)}:${p(fr%25)}`},40);
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});document.querySelectorAll(".rv").forEach(e=>io.observe(e));
+</script>
+</body>
+</html>
